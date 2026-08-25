@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Appunite — Project Manager Recruitment Assignment</title>
+<style>
+  /* ---------------------------------------------------------------
+     EDIT THESE THREE THINGS AND NOTHING ELSE:
+       1. --accent          -> brand colour
+       2. ASSIGNMENT_MINUTES -> length of the test (in the <script> below)
+       3. FORM_URL          -> Google Form link (in the <script> below)
+     --------------------------------------------------------------- */
+  :root{
+    --accent:#1f6feb;
+    --accent-dark:#1858bd;
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --ink:#15181d;
+    --muted:#5c6470;
+    --line:#e3e6ea;
+    --warn-bg:#fff6e8;
+    --warn-line:#f0c274;
+    --warn-ink:#7a4b00;
+    --danger:#c9372c;
+    --danger-bg:#fdecea;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+
+  /* ---------- top bar ---------- */
+  header{
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:40;
+  }
+  .bar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:14px 0;
+  }
+  .logo{font-weight:700;letter-spacing:-.02em;font-size:19px}
+  .logo span{color:var(--accent)}
+
+  /* ---------- timer chip ---------- */
+  #timerChip{
+    display:none;align-items:center;gap:10px;
+    background:#eef3fd;border:1px solid #cfe0fb;color:var(--accent-dark);
+    padding:7px 14px;border-radius:999px;
+    font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;
+    transition:background .3s,border-color .3s,color .3s;
+  }
+  #timerChip.is-live{display:inline-flex}
+  #timerChip.is-warning{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+  #timerChip.is-over{background:var(--danger-bg);border-color:#f3b4ae;color:var(--danger)}
+  #timerChip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  #progressTrack{height:3px;background:var(--line);display:none}
+  #progressTrack.is-live{display:block}
+  #progressBar{height:100%;width:0%;background:var(--accent);transition:width 1s linear,background .3s}
+  #progressBar.is-warning{background:#e2a03f}
+  #progressBar.is-over{background:var(--danger)}
+
+  /* ---------- cards ---------- */
+  main{padding:32px 0 64px}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:32px;
+  }
+  h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#eef3fd;color:var(--accent-dark);border:1px solid #cfe0fb;
+    border-radius:999px;padding:5px 13px;font-size:14px;font-weight:600;margin-bottom:20px;
+  }
+  .notice{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:12px;padding:18px 20px;margin:0 0 26px;
+  }
+  .notice h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn-ink)}
+  .notice ul{margin:0;padding-left:20px;color:#4a3a1a}
+  .notice li{margin:7px 0}
+  .notice strong{color:#5c3d00}
+
+  .btn{
+    display:inline-block;border:0;cursor:pointer;
+    background:var(--accent);color:#fff;
+    font:600 17px/1 inherit;padding:16px 34px;border-radius:10px;
+    transition:background .15s,transform .05s;
+  }
+  .btn:hover{background:var(--accent-dark)}
+  .btn:active{transform:translateY(1px)}
+  .fineprint{margin:14px 0 0;font-size:14px;color:var(--muted)}
+
+  /* ---------- form stage ---------- */
+  #stage{display:none}
+  #stage.is-live{display:block}
+  .frame-shell{
+    position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+  }
+  iframe{display:block;width:100%;height:1600px;border:0;background:var(--card)}
+
+  /* ---------- time's up ---------- */
+  #timeup{display:none;text-align:center;padding:56px 32px}
+  #timeup.is-live{display:block}
+  #timeup .icon{font-size:46px;line-height:1;margin-bottom:14px}
+  #timeup h2{margin:0 0 10px;font-size:26px;color:var(--danger)}
+  #timeup p{margin:0 auto;max-width:460px;color:var(--muted)}
+  .total{
+    display:inline-block;margin-top:22px;padding:12px 22px;
+    background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;
+  }
+  .total small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+
+  footer{padding:0 0 40px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media (max-width:640px){
+    .card{padding:22px}
+    h1{font-size:24px}
+    iframe{height:1900px}
+    .bar{padding:11px 0}
+    #timerChip{font-size:14px;padding:6px 11px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="logo">appunite<span>.</span></div>
+    <div id="timerChip"><span class="dot"></span><span id="timerText">60:00</span></div>
+  </div>
+  <div id="progressTrack"><div id="progressBar"></div></div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro" class="card">
+    <div class="badge">⏱ 60 minutes</div>
+    <h1>Project Manager — Recruitment Assignment</h1>
+    <p class="sub">Thanks for taking the time. Read the notes below, then start whenever you are ready.</p>
+
+    <div class="notice">
+      <h2>⚠️ Before you begin</h2>
+      <ul>
+        <li>The timer starts <strong>the moment you click Begin</strong> and cannot be paused.</li>
+        <li>You will get a visible warning when <strong>5 minutes remain</strong>.</li>
+        <li><strong>Submit your answers before the time expires.</strong> Unsubmitted answers are lost.</li>
+        <li>Do not close the tab. If you accidentally refresh, the countdown resumes where it left off — it does not restart.</li>
+        <li>Do not sign in to a Google account — the form is answered anonymously.</li>
+      </ul>
+    </div>
+
+    <button class="btn" id="beginBtn">Begin assignment</button>
+    <p class="fineprint">Estimated time: 60 minutes · Single attempt</p>
+  </section>
+
+  <!-- ============ FORM ============ -->
+  <section id="stage">
+    <div class="frame-shell">
+      <iframe id="formFrame" src="about:blank" title="Recruitment assignment form"
+              loading="eager" referrerpolicy="no-referrer">Loading…</iframe>
+      <div id="timeup">
+        <div class="icon">⏰</div>
+        <h2>Time's up</h2>
+        <p>The assignment window has closed. If you already pressed <em>Submit</em> in the form, your answers were recorded — thank you. If not, please reply to the recruiter who sent you this link.</p>
+        <div class="total"><small>Total time taken</small><span id="totalTime">60:00</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">appunite · recruitment</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ====== CONFIGURATION ====== */
+  var ASSIGNMENT_MINUTES = 60;
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc0PeFK6DoF6duwjcTK96pokeWBEB7H9Kqdea_cA1GSXQ0Kjw/viewform?embedded=true";
+  var WARN_AT_MINUTES  = 5;          // when the timer turns amber
+  var STORAGE_KEY = "appunite-pm-assignment-start-v1";
+  /* =========================== */
+
+  var DURATION = ASSIGNMENT_MINUTES * 60 * 1000;
+  var WARN_AT  = WARN_AT_MINUTES * 60 * 1000;
+
+  var intro   = document.getElementById("intro");
+  var stage   = document.getElementById("stage");
+  var frame   = document.getElementById("formFrame");
+  var chip    = document.getElementById("timerChip");
+  var chipTxt = document.getElementById("timerText");
+  var track   = document.getElementById("progressTrack");
+  var bar     = document.getElementById("progressBar");
+  var timeup  = document.getElementById("timeup");
+  var total   = document.getElementById("totalTime");
+  var beginBtn= document.getElementById("beginBtn");
+
+  var startedAt = null, ticker = null;
+
+  /* localStorage may throw (private mode, blocked cookies) — never let that break the page */
+  function readStart() {
+    try { var v = window.localStorage.getItem(STORAGE_KEY); return v ? parseInt(v, 10) : null; }
+    catch (e) { return null; }
+  }
+  function writeStart(ts) {
+    try { window.localStorage.setItem(STORAGE_KEY, String(ts)); } catch (e) {}
+  }
+  function clearStart() {
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  function fmt(ms) {
+    if (ms < 0) ms = 0;
+    var s = Math.ceil(ms / 1000);
+    var m = Math.floor(s / 60);
+    s = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function setState(cls) {
+    chip.className = "is-live" + (cls ? " " + cls : "");
+    bar.className  = cls || "";
+  }
+
+  function tick() {
+    var left = DURATION - (Date.now() - startedAt);
+
+    if (left <= 0) {
+      chipTxt.textContent = "00:00";
+      setState("is-over");
+      bar.style.width = "100%";
+      clearInterval(ticker);
+      expire();
+      return;
+    }
+
+    chipTxt.textContent = fmt(left);
+    bar.style.width = (100 * (DURATION - left) / DURATION).toFixed(2) + "%";
+    setState(left <= WARN_AT ? "is-warning" : "");
+    document.title = fmt(left) + " · Project Manager Assignment";
+  }
+
+  function expire() {
+    total.textContent = fmt(DURATION);
+    timeup.className  = "is-live";
+    frame.style.display = "none";       // the form is removed from view
+    frame.src = "about:blank";
+    document.title = "Time's up · Project Manager Assignment";
+  }
+
+  function run(ts, freshStart) {
+    startedAt = ts;
+    intro.style.display = "none";
+    stage.className = "is-live";
+    chip.className  = "is-live";
+    track.className = "is-live";
+
+    if (Date.now() - startedAt >= DURATION) { // came back after the window closed
+      chipTxt.textContent = "00:00";
+      setState("is-over");
+      bar.style.width = "100%";
+      expire();
+      return;
+    }
+
+    frame.src = FORM_URL;
+    if (freshStart) { window.scrollTo(0, 0); }
+    tick();
+    ticker = setInterval(tick, 1000);
+  }
+
+  beginBtn.addEventListener("click", function () {
+    var now = Date.now();
+    writeStart(now);
+    run(now, true);
+  });
+
+  /* ?reset=1 wipes the saved clock — handy for testing the page yourself */
+  if (/[?&]reset=1/.test(window.location.search)) {
+    clearStart();
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+
+  var saved = readStart();
+  if (saved) { run(saved, false); }
+
+  /* keep the countdown honest when the tab was in the background */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && startedAt) { tick(); }
+  });
+})();
+</script>
+</body>
+</html>
